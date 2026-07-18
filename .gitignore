@@ -1,0 +1,14 @@
+# Build output
+build/
+
+# macOS
+.DS_Store
+*.app
+
+# Clang / Xcode
+*.o
+*.dSYM/
+
+# IDE
+.vscode/
+.idea/
