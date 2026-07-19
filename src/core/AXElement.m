@@ -388,17 +388,26 @@ static NSArray<AXElement *> *_Nullable AXCopyElementArray(AXUIElementRef ref, CF
     NSMutableArray<AXElement *> *results = [NSMutableArray array];
 
     for (AXElement *elem in flat) {
-        if (role && [role length] > 0) {
-            if (![elem.role localizedCaseInsensitiveContainsString:role]) continue;
-        }
-        if (title && [title length] > 0) {
-            if (![elem.title localizedCaseInsensitiveContainsString:title]) continue;
-        }
+        // OR logic: element matches if ANY of the non-nil search fields match
+        BOOL roleMatch = (role && [role length] > 0 &&
+                         [elem.role localizedCaseInsensitiveContainsString:role]);
+        BOOL titleMatch = (title && [title length] > 0 &&
+                          [elem.title localizedCaseInsensitiveContainsString:title]);
+        BOOL valueMatch = NO;
         if (value && [value length] > 0) {
             NSString *valStr = PrettyPrintAXValue(elem.value);
-            if (![valStr localizedCaseInsensitiveContainsString:value]) continue;
+            valueMatch = [valStr localizedCaseInsensitiveContainsString:value];
         }
-        [results addObject:elem];
+
+        // Also search in elementDescription for better coverage
+        BOOL descMatch = NO;
+        if (value && [value length] > 0 && elem.elementDescription) {
+            descMatch = [elem.elementDescription localizedCaseInsensitiveContainsString:value];
+        }
+
+        if (roleMatch || titleMatch || valueMatch || descMatch) {
+            [results addObject:elem];
+        }
     }
 
     return results;

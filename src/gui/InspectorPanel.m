@@ -1,8 +1,8 @@
 // InspectorPanel.m — right sidebar: element fields/values table
 
 #import "InspectorPanel.h"
-#import "AXUtils.h"
-#import "AXElement.h"
+#import "../core/AXUtils.h"
+#import "../core/AXElement.h"
 
 @implementation InspectorPanel {
     NSMutableArray<NSArray<NSString *> *> *_items;

@@ -1,7 +1,7 @@
 // TreePanel.m — center panel: accessibility element tree
 
 #import "TreePanel.h"
-#import "AXElement.h"
+#import "../core/AXElement.h"
 #import "GlassComponents.h"
 
 #pragma mark - Data Source

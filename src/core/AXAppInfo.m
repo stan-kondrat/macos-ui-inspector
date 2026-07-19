@@ -31,6 +31,7 @@
         info.bundleIdentifier = ra.bundleIdentifier ?: @"";
         info.icon             = ra.icon;
         info.windowTitles     = @[];
+        info.frontmost        = ra.isActive;
 
         appMap[@(info.pid)] = info;
     }

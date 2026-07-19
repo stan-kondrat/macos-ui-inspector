@@ -14,6 +14,8 @@
 @property (nonatomic, strong, readonly) GlassButton   *pickButton;
 @property (nonatomic, strong, readonly) GlassButton   *pinButton;
 @property (nonatomic, strong, readonly) GlassButton   *pauseButton;
+@property (nonatomic, strong, readonly) GlassButton   *bringToTopButton;
+@property (nonatomic, strong, readonly) GlassButton   *mcpButton;
 
 /// Top bar height (public for layout calculations).
 + (CGFloat)barHeight;

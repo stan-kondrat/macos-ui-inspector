@@ -5,7 +5,7 @@
 
 #import "ScreenshotPanel.h"
 #import "ScreenshotPreview.h"
-#import "AXElement.h"
+#import "../core/AXElement.h"
 
 static NSString *const LOG_PREFIX = @"📸";
 

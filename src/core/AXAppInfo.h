@@ -16,6 +16,9 @@
 /// First visible window title, or nil.
 @property (nonatomic, readonly) NSString *primaryWindowTitle;
 
+/// Whether this app is currently the frontmost (active) application.
+@property (nonatomic, assign) BOOL frontmost;
+
 /// Create a populated list of running apps from NSWorkspace + CGWindowList.
 /// Skips background/daemon processes. Sorted by name.
 + (NSArray<AXAppInfo *> *)runningApplications;

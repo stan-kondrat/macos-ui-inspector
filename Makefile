@@ -1,6 +1,6 @@
 CC = clang
 CFLAGS = -std=c2x -fobjc-arc -Wall -Wextra -Wno-deprecated-declarations -Wno-unused-parameter
-FRAMEWORKS = -framework Foundation -framework ApplicationServices -framework CoreGraphics -framework Cocoa -framework QuartzCore
+FRAMEWORKS = -framework Foundation -framework ApplicationServices -framework CoreGraphics -framework Cocoa -framework QuartzCore -framework ImageIO -framework Security
 
 TARGET = macOS-UI-Inspector
 BUILD_DIR = build
@@ -8,16 +8,52 @@ APP_BUNDLE = $(BUILD_DIR)/$(TARGET).app
 BINARY = $(APP_BUNDLE)/Contents/MacOS/$(TARGET)
 
 SRC_DIR = src
-SOURCES = $(SRC_DIR)/AXUtils.m $(SRC_DIR)/AXAppInfo.m $(SRC_DIR)/AXElement.m $(SRC_DIR)/GlassComponents.m $(SRC_DIR)/ScreenshotPreview.m $(SRC_DIR)/ScreenshotPanel.m $(SRC_DIR)/InspectorPanel.m $(SRC_DIR)/AppListPanel.m $(SRC_DIR)/TreePanel.m $(SRC_DIR)/TopBar.m $(SRC_DIR)/LogPanel.m $(SRC_DIR)/main.m
-HEADERS = $(SRC_DIR)/AXUtils.h $(SRC_DIR)/AXAppInfo.h $(SRC_DIR)/AXElement.h
+CORE_SOURCES = \
+	$(SRC_DIR)/core/AXUtils.m \
+	$(SRC_DIR)/core/AXAppInfo.m \
+	$(SRC_DIR)/core/AXElement.m \
+	$(SRC_DIR)/core/CLICommands.m
+
+GUI_SOURCES = \
+	$(SRC_DIR)/gui/AppDelegate.m \
+	$(SRC_DIR)/gui/GlassComponents.m \
+	$(SRC_DIR)/gui/ScreenshotPreview.m \
+	$(SRC_DIR)/gui/ScreenshotPanel.m \
+	$(SRC_DIR)/gui/InspectorPanel.m \
+	$(SRC_DIR)/gui/AppListPanel.m \
+	$(SRC_DIR)/gui/TreePanel.m \
+	$(SRC_DIR)/gui/TopBar.m \
+	$(SRC_DIR)/gui/LogPanel.m \
+	$(SRC_DIR)/gui/MCPConfigPanel.m
+
+CLI_SOURCES = \
+	$(SRC_DIR)/cli/main.m \
+	$(SRC_DIR)/cli/CLIOutput.m \
+	$(SRC_DIR)/cli/CLIScreenshot.m
+
+MCP_SOURCES = \
+	$(SRC_DIR)/mcp/MCPHTTPServer.m \
+	$(SRC_DIR)/mcp/MCPServer.m \
+	$(SRC_DIR)/mcp/MCPToolHandler.m \
+	$(SRC_DIR)/mcp/MCPMain.m
+
+HEADERS = \
+	$(SRC_DIR)/core/AXUtils.h \
+	$(SRC_DIR)/core/AXAppInfo.h \
+	$(SRC_DIR)/core/AXElement.h \
+	$(SRC_DIR)/core/CLICommands.h \
+	$(SRC_DIR)/mcp/MCPHTTPServer.h \
+	$(SRC_DIR)/mcp/MCPServer.h \
+	$(SRC_DIR)/mcp/MCPToolHandler.h \
+	$(SRC_DIR)/mcp/MCPMain.h
 
 # ──────────────────────────────────────────────
-# Default: GUI mode (app bundle)
+# Default: build unified binary + CLI wrapper in the bundle
+#   GUI mode:   double-click in Finder, or `make run`
+#   CLI mode:   open build/macOS-UI-Inspector.app --args apps --json --output-file /tmp/out.json
 # ──────────────────────────────────────────────
 
-all: gui
-
-gui: build run
+all: build run
 
 build: $(BINARY)
 
@@ -36,24 +72,17 @@ $(ICNS): icon.svg
 	@iconutil -c icns "$(ICONSET)" -o "$(ICNS)" 2>/dev/null || echo "  ⚠ iconutil failed — skipping icon"
 	@rm -rf "$(ICONSET)" 2>/dev/null; true
 
-$(BINARY): $(SOURCES) $(HEADERS) Info.plist $(ICNS)
+ALL_SOURCES = $(CORE_SOURCES) $(GUI_SOURCES) $(CLI_SOURCES) $(MCP_SOURCES) $(SRC_DIR)/main.m
+
+$(BINARY): $(ALL_SOURCES) $(HEADERS) Info.plist $(ICNS)
 	@mkdir -p "$(APP_BUNDLE)/Contents/MacOS"
 	@mkdir -p "$(APP_BUNDLE)/Contents/Resources"
-	$(CC) $(CFLAGS) $(FRAMEWORKS) -o "$(BINARY)" $(SOURCES)
+	$(CC) $(CFLAGS) $(FRAMEWORKS) -o "$(BINARY)" $(ALL_SOURCES)
 	@cp Info.plist "$(APP_BUNDLE)/Contents/Info.plist"
+
 	@if [ -f "$(ICNS)" ]; then cp "$(ICNS)" "$(APP_BUNDLE)/Contents/Resources/AppIcon.icns"; echo "  ✓  Icon installed"; fi
 	@codesign --force --deep --sign - "$(APP_BUNDLE)" 2>/dev/null; true
-	@echo "  ✓  Built & signed $(APP_BUNDLE)"
-
-# ──────────────────────────────────────────────
-# CLI mode (single binary, no bundle) — for future
-# ──────────────────────────────────────────────
-
-cli: $(SRC_DIR)/AXUtils.m $(SRC_DIR)/AXAppInfo.m $(SRC_DIR)/AXElement.m $(SRC_DIR)/AXInspectorCLI.m
-	$(CC) $(CFLAGS) $(FRAMEWORKS) -o $(BUILD_DIR)/$(TARGET)-cli \
-		$(SRC_DIR)/AXUtils.m $(SRC_DIR)/AXAppInfo.m $(SRC_DIR)/AXElement.m $(SRC_DIR)/AXInspectorCLI.m
-	@echo "  ✓  Built $(BUILD_DIR)/$(TARGET)-cli"
-	./$(BUILD_DIR)/$(TARGET)-cli
+	@echo "  ✓  Built $(APP_BUNDLE)"
 
 # ──────────────────────────────────────────────
 # Clean
@@ -64,7 +93,7 @@ clean:
 	@echo "  ✓  Cleaned"
 
 # ──────────────────────────────────────────────
-# Run (GUI)
+# Run (unified app bundle — launches GUI)
 # ──────────────────────────────────────────────
 
 run: $(BINARY)
@@ -72,4 +101,4 @@ run: $(BINARY)
 	@sleep 0.3
 	open "$(APP_BUNDLE)"
 
-.PHONY: all gui cli build clean run
+.PHONY: all build run clean

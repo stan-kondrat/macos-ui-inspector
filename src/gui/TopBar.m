@@ -21,6 +21,8 @@
 @property (nonatomic, strong) GlassButton   *pickButton;
 @property (nonatomic, strong) GlassButton   *pinButton;
 @property (nonatomic, strong) GlassButton   *pauseButton;
+@property (nonatomic, strong) GlassButton   *bringToTopButton;
+@property (nonatomic, strong) GlassButton   *mcpButton;
 @end
 
 @implementation TopBar
@@ -84,6 +86,16 @@
     [_pauseButton setFont:[NSFont systemFontOfSize:13]];
     [_pauseButton setToolTip:@"Pause UI scanning"];
     [self addSubview:_pauseButton];
+
+    _bringToTopButton = [GlassButton compactButtonWithTitle:@"↑" target:nil action:NULL];
+    [_bringToTopButton setFont:[NSFont systemFontOfSize:15]];
+    [_bringToTopButton setToolTip:@"Bring selected app to front"];
+    [self addSubview:_bringToTopButton];
+
+    _mcpButton = [GlassButton compactButtonWithTitle:@"MCP" target:nil action:NULL];
+    [_mcpButton setFont:[NSFont boldSystemFontOfSize:11]];
+    [_mcpButton setToolTip:@"MCP Server Configuration"];
+    [self addSubview:_mcpButton];
 }
 
 - (void)resizeSubviewsWithOldSize:(NSSize)oldSize {
@@ -93,7 +105,7 @@
 
     // Items are centered horizontally as a group with a left offset for traffic lights
     CGFloat totalW = TITLE_W + 8 + SEARCH_W + 4 + POPUP_W + 6
-                     + BUTTON_W + 2 + BUTTON_W + 2 + BUTTON_W + 2 + BUTTON_W;
+                     + BUTTON_W + 2 + BUTTON_W + 2 + BUTTON_W + 2 + BUTTON_W + 2 + BUTTON_W + 4 + 50;
     CGFloat startX = (w - totalW) / 2.0 + 60;
     if (startX < 80) startX = 80;
     CGFloat bx = startX;
@@ -109,10 +121,12 @@
     _searchFieldPopup.frame = NSMakeRect(bx, ctrlY, POPUP_W, CTRL_HEIGHT);
     bx += POPUP_W + 6;
 
-    _pickButton.frame  = NSMakeRect(bx, ctrlY, BUTTON_W, CTRL_HEIGHT); bx += BUTTON_W + 2;
-    _pinButton.frame   = NSMakeRect(bx, ctrlY, BUTTON_W, CTRL_HEIGHT); bx += BUTTON_W + 2;
+    _pickButton.frame       = NSMakeRect(bx, ctrlY, BUTTON_W, CTRL_HEIGHT); bx += BUTTON_W + 2;
+    _bringToTopButton.frame = NSMakeRect(bx, ctrlY, BUTTON_W, CTRL_HEIGHT); bx += BUTTON_W + 2;
+    _pinButton.frame        = NSMakeRect(bx, ctrlY, BUTTON_W, CTRL_HEIGHT); bx += BUTTON_W + 2;
     _pauseButton.frame = NSMakeRect(bx, ctrlY, BUTTON_W, CTRL_HEIGHT); bx += BUTTON_W + 2;
-    _refreshButton.frame = NSMakeRect(bx, ctrlY, BUTTON_W, CTRL_HEIGHT);
+    _refreshButton.frame = NSMakeRect(bx, ctrlY, BUTTON_W, CTRL_HEIGHT); bx += BUTTON_W + 4;
+    _mcpButton.frame = NSMakeRect(bx, ctrlY, 50, CTRL_HEIGHT);
 }
 
 @end

@@ -2,7 +2,7 @@
 // Custom row drawing: app name on left, PID on right (like TrackRowView).
 
 #import "AppListPanel.h"
-#import "AXAppInfo.h"
+#import "../core/AXAppInfo.h"
 #import "GlassComponents.h"
 
 static const CGFloat ROW_HEIGHT      = 24;
